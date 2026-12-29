@@ -1,4 +1,4 @@
-# Ares Atlas 1.1.0 — Google Maps for Mars
+# Ares Atlas 1.1.0 — Maps application for Mars high resolution images
 
 An offline-first Mars atlas for Android phones, tablets and Android TV. Built by [Ares Atlas](https://example.invalid) with real NASA orbital imagery and **real NASA Mars surface audio**.
 
