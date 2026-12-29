@@ -36,7 +36,7 @@
   var searchFilter = 'all', resultList = [], activeIndex = 0, toastTimer = null, hintDismissed = false;
   var STYLE_NAMES = { natural: 'Natural', vivid: 'Vivid', mono: 'Mono scan' };
 
-  var state = { style: 'natural', hires: true, pins: true, voice: true };
+  var state = { style: 'natural', hires: true, pins: true, voice: true, highres: false };
   try {
     var saved = JSON.parse(localStorage.getItem('ares-atlas-prefs') || '{}');
     if (saved && STYLE_NAMES[saved.style]) state.style = saved.style;
@@ -119,6 +119,29 @@
     }
     if (!state.voice) stopVoice();
     if (announce) toast(state.voice ? '🔊 Voice descriptions on' : '🔇 Voice descriptions off');
+  }
+
+  var HIGHRES_BASE = 'https://raw.githubusercontent.com/Superdrizzle/ares-atlas/main/docs/highres/';
+  function streamPlaceImage(p) {
+    var img = $('placeImg');
+    if (!img) return;
+    if (!state.highres || !p) { img.hidden = true; img.removeAttribute('src'); return; }
+    img.hidden = true;
+    img.onload = function () { img.hidden = false; };
+    img.onerror = function () { img.hidden = true; toast('🛰 High-res image unavailable (offline?)'); };
+    img.alt = p.name + ' — NASA high-resolution image';
+    img.src = HIGHRES_BASE + p.id + '.jpg';
+  }
+  function setHighres(on, announce) {
+    state.highres = !!on;
+    savePrefs();
+    var sw = $('toggleHighres');
+    if (sw) {
+      sw.classList.toggle('on', state.highres);
+      sw.setAttribute('aria-checked', state.highres ? 'true' : 'false');
+    }
+    if (selectedId) streamPlaceImage(byId[selectedId]);
+    if (announce) toast(state.highres ? '🛰 High-res streaming on' : '🛰 High-res streaming off');
   }
 
   // ---------- Map setup ----------
@@ -305,6 +328,7 @@
     $('placeTag').textContent = p.tag;
     $('placeDesc').textContent = p.desc;
     $('placeDesc').classList.remove('expanded');
+    streamPlaceImage(p);
     $('placeGlyph').className = 'place-glyph' + (p.cat === 'landmark' ? ' landmark' : '');
     $('placeGlyph').innerHTML = icons[p.type] || '';
     $('placeFacts').innerHTML = p.facts.map(function (f) {
@@ -909,6 +933,7 @@
     $('toggleHires').addEventListener('click', function () { setHires(!state.hires, true); });
     $('toggleMarkers').addEventListener('click', function () { setPins(!state.pins, true); });
     $('toggleVoice').addEventListener('click', function () { setVoice(!state.voice, true); });
+  $('toggleHighres').addEventListener('click', function () { setHighres(!state.highres, true); });
   $('placeDesc').addEventListener('click', function () { $('placeDesc').classList.toggle('expanded'); });
     $('aboutBtn').addEventListener('click', openAbout);
     $('aboutClose').addEventListener('click', closeAbout);
@@ -975,6 +1000,7 @@
     $('toggleMarkers').classList.toggle('on', state.pins);
     $('toggleMarkers').setAttribute('aria-checked', state.pins ? 'true' : 'false');
     $('toggleVoice').classList.toggle('on', state.voice);
+    if ($('toggleHighres')) { $('toggleHighres').classList.toggle('on', !!state.highres); $('toggleHighres').setAttribute('aria-checked', state.highres ? 'true' : 'false'); }
     $('toggleVoice').setAttribute('aria-checked', state.voice ? 'true' : 'false');
 
     initMap();

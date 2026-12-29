@@ -86,6 +86,7 @@
     <!-- Place card -->
     <section id="placeCard" class="place-card" aria-hidden="true" aria-live="polite">
       <div class="place-hero">
+        <img id="placeImg" class="place-img" alt="" hidden>
         <div class="place-hero-shade"></div>
         <div id="placeGlyph" class="place-glyph"></div>
         <button id="cardClose" class="card-close" aria-label="Close place details">
@@ -170,6 +171,11 @@
       <div class="toggle-row">
         <div class="toggle-copy"><b>🔊 Voice descriptions</b><small>AI voice reads each place when you tap it</small></div>
         <button class="switch on" id="toggleVoice" role="switch" aria-checked="true" aria-label="Voice descriptions"><span></span></button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy"><b>🛰 High-res images</b><small>Stream NASA photos per place · needs internet</small></div>
+        <button class="switch" id="toggleHighres" role="switch" aria-checked="false" aria-label="High-res images streaming"><span></span></button>
       </div>
 
       <div class="offline-note">
