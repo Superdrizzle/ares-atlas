@@ -207,3 +207,11 @@ FFMPEG=/path/to/ffmpeg SRC_DIR=/tmp/marsaudio2 python3 scripts/build_sounds.py
 **Built by**: Ares Atlas Team  
 **Data sources**: NASA, JPL-Caltech, USGS, University of Arizona, LANL, CNES, CNRS, InSight SEIS partners  
 **License**: Imagery and audio public domain; Leaflet BSD-2-Clause
+
+---
+
+## ☕ Support
+
+If this project helped you, support future releases: **[buymeacoffee.com/Superdrizzle](https://buymeacoffee.com/Superdrizzle)**
+
+<p align="center"><a href="https://buymeacoffee.com/Superdrizzle"><img src="docs/bmc-qr.svg" alt="Buy Me a Coffee QR code" width="180"></a></p>
