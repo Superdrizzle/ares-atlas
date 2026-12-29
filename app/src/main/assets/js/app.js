@@ -730,7 +730,8 @@
     if (soundEl) return soundEl;
     soundEl = new Audio();
     soundEl.preload = 'auto';
-    soundEl.volume = 0.4; // background playback at 40% loudness
+    soundEl.volume = 0.2; // first Mars sound loops at 20% while app is open
+    soundEl.loop = true;
     soundEl.addEventListener('play', updateAudioUi);
     soundEl.addEventListener('pause', updateAudioUi);
     soundEl.addEventListener('ended', onAudioEnded);
@@ -850,6 +851,10 @@
     stopAudioTick();
     audioIdx = idx;
     audioLoadedIdx = idx;
+    // Track 0 ("First sound from Mars") loops at 20% as background ambience;
+    // manually chosen clips play once at full volume.
+    el.loop = idx === 0;
+    el.volume = idx === 0 ? 0.2 : 1;
     el.src = s.src;
     try { el.load(); } catch (e) { /* ignore */ }
     $('audioTitle').textContent = s.title;
