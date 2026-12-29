@@ -494,6 +494,7 @@
     if (soundEl) return soundEl;
     soundEl = new Audio();
     soundEl.preload = 'auto';
+    soundEl.volume = 0.4; // background playback at 40% loudness
     soundEl.addEventListener('play', updateAudioUi);
     soundEl.addEventListener('pause', updateAudioUi);
     soundEl.addEventListener('ended', onAudioEnded);
@@ -919,6 +920,10 @@
     initMap();
     buildSoundUi();
     wireEvents();
+    // Autoplay the first Sounds of Mars track in the background at startup
+    // (panel stays closed; the Sounds button shows the playing state).
+    // WebView allows this via setMediaPlaybackRequiresUserGesture(false).
+    if (sounds.length) loadAudioTrack(0, true);
 
     // Developer diagnostics for WebView logcat.
     window.addEventListener('error', function (e) {
