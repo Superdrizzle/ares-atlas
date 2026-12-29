@@ -1,4 +1,12 @@
-# Ares Atlas 1.1.0 — Maps application for Mars high resolution images
+<p align="center"><img src="docs/banner.svg" alt="Ares Atlas — Mars, mapped. Now hear it." width="100%"></p>
+
+# Ares Atlas 1.1.0 — Sounds of Mars 🔴🔊
+
+**Mars, mapped. Now hear it.** Offline Mars atlas for Android phones, tablets and Android TV — real NASA orbital imagery plus **12 real NASA Mars surface recordings**, everything bundled, zero network needed.
+
+![Release](https://img.shields.io/badge/release-v1.1.0-C1613B) ![Platform](https://img.shields.io/badge/Android-8.0%2B-35D3E8) ![Offline](https://img.shields.io/badge/offline-100%25-14100E) ![Audio](https://img.shields.io/badge/NASA_audio-12_clips-E8A87C)
+
+⬇️ **[Download AresAtlas-1.1.0.apk](https://github.com/Superdrizzle/ares-atlas/releases)** · 📸 [Instagram](https://www.instagram.com/atlas.orbital.scanning/) · 𝕏 [@Atlasorbitalsc](https://x.com/Atlasorbitalsc) · [Facebook](https://www.facebook.com/profile.php?id=61598237638947)
 
 An offline-first Mars atlas for Android phones, tablets and Android TV. Built by [Ares Atlas](https://example.invalid) with real NASA orbital imagery and **real NASA Mars surface audio**.
 
