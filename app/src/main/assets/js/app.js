@@ -43,6 +43,8 @@
     if (typeof saved.hires === 'boolean') state.hires = saved.hires;
     if (typeof saved.pins === 'boolean') state.pins = saved.pins;
     if (typeof saved.voice === 'boolean') state.voice = saved.voice;
+    if (typeof saved.highres === 'boolean') state.highres = saved.highres;
+    if (typeof saved.routes === 'boolean') state.routes = saved.routes;
   } catch (e) { /* storage unavailable — use defaults */ }
 
   function savePrefs() {
@@ -146,7 +148,7 @@
   }
 
   // ---------- In-app updates ----------
-  var APP_VERSION = '1.4.0';
+  var APP_VERSION = '1.4.1';
   var pendingUpdateUrl = null;
   function cmpVer(a, b) {
     var pa = a.split('.').map(Number), pb = b.split('.').map(Number);
@@ -1161,6 +1163,7 @@
     $('toggleVoice').classList.toggle('on', state.voice);
     setTimeout(function () { checkForUpdate(false); }, 2500);
     if ($('toggleHighres')) { $('toggleHighres').classList.toggle('on', !!state.highres); $('toggleHighres').setAttribute('aria-checked', state.highres ? 'true' : 'false'); }
+    if ($('toggleRoutes')) { $('toggleRoutes').classList.toggle('on', state.routes !== false); $('toggleRoutes').setAttribute('aria-checked', state.routes !== false ? 'true' : 'false'); }
     $('toggleVoice').setAttribute('aria-checked', state.voice ? 'true' : 'false');
 
     initMap();
