@@ -99,6 +99,7 @@
         <h2 id="placeName">Perseverance</h2>
         <p id="placeDesc" class="place-desc"></p>
         <div id="placeGallery" class="place-gallery" hidden></div>
+        <button id="modelBtn" class="btn primary" hidden style="margin-top:10px;width:100%">🧊 View 3D model</button>
         <div id="placeFacts" class="facts"></div>
         <button id="cardAudio" class="card-audio" hidden aria-label="Listen to recordings from this place">
           <span class="card-audio-icon" aria-hidden="true">
@@ -280,6 +281,11 @@
     </div>
   </div>
 
+  <div id="modelOverlay" class="lightbox" hidden>
+    <div class="lightbox-bar"><span id="modelTitle"></span><button id="modelClose" aria-label="Close 3D model">✕</button></div>
+    <model-viewer id="modelViewer" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" style="flex:1;width:100%;background:radial-gradient(circle at 50% 65%, #2a1a10, #0b0807 70%)"></model-viewer>
+    <div class="lightbox-hint">Drag to orbit · pinch to zoom · streamed from repo</div>
+  </div>
   <div id="lightbox" class="lightbox" hidden>
     <div class="lightbox-bar"><span id="lightboxTitle"></span><button id="lightboxClose" aria-label="Close image">✕</button></div>
     <div id="lightboxStage" class="lightbox-stage"><img id="lightboxImg" alt=""></div>
@@ -290,6 +296,7 @@
   <script src="js/routes.js"></script>
   <script src="js/images.js"></script>
   <script src="js/audio.js"></script>
+  <script type="module" src="vendor/model-viewer.min.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

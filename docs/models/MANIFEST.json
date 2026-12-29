@@ -1,0 +1,34 @@
+{
+ "perseverance": {
+  "file": "perseverance.glb",
+  "label": "Perseverance rover \u00b7 NASA 3D model"
+ },
+ "curiosity": {
+  "file": "curiosity.glb",
+  "label": "Curiosity rover \u00b7 NASA/JPL-Caltech 3D model"
+ },
+ "insight": {
+  "file": "insight.glb",
+  "label": "InSight lander \u00b7 NASA 3D model"
+ },
+ "opportunity": {
+  "file": "mer.glb",
+  "label": "Opportunity (MER-B) \u00b7 NASA 3D model"
+ },
+ "spirit": {
+  "file": "mer.glb",
+  "label": "Spirit (MER twin) \u00b7 NASA 3D model"
+ },
+ "viking1": {
+  "file": "viking.glb",
+  "label": "Viking lander \u00b7 NASA 3D model"
+ },
+ "viking2": {
+  "file": "viking.glb",
+  "label": "Viking lander \u00b7 NASA 3D model"
+ },
+ "jezero": {
+  "file": "ingenuity.glb",
+  "label": "Ingenuity helicopter \u00b7 NASA 3D model"
+ }
+}

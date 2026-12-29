@@ -253,6 +253,21 @@
     }, { passive: false });
   }
 
+  var MODELS = {"perseverance": {"file": "perseverance.glb", "label": "Perseverance rover \u00b7 NASA 3D model"}, "curiosity": {"file": "curiosity.glb", "label": "Curiosity rover \u00b7 NASA/JPL-Caltech 3D model"}, "insight": {"file": "insight.glb", "label": "InSight lander \u00b7 NASA 3D model"}, "opportunity": {"file": "mer.glb", "label": "Opportunity (MER-B) \u00b7 NASA 3D model"}, "spirit": {"file": "mer.glb", "label": "Spirit (MER twin) \u00b7 NASA 3D model"}, "viking1": {"file": "viking.glb", "label": "Viking lander \u00b7 NASA 3D model"}, "viking2": {"file": "viking.glb", "label": "Viking lander \u00b7 NASA 3D model"}, "jezero": {"file": "ingenuity.glb", "label": "Ingenuity helicopter \u00b7 NASA 3D model"}};
+  var MODEL_BASE = 'https://raw.githubusercontent.com/Superdrizzle/ares-atlas/main/docs/models/';
+  function renderModelBtn(p) {
+    var btn = $('modelBtn');
+    var m = MODELS[p.id];
+    btn.hidden = !m;
+    if (m) btn.textContent = '🧊 View 3D — ' + p.name;
+    btn.onclick = m ? function () {
+      $('modelTitle').textContent = m.label;
+      $('modelViewer').setAttribute('src', MODEL_BASE + m.file);
+      $('modelViewer').setAttribute('alt', m.label);
+      $('modelOverlay').hidden = false;
+    } : null;
+  }
+
   // ---------- Map setup ----------
   function makeMarker(p) {
     var side = p.labelSide || 'right';
@@ -469,6 +484,7 @@
     $('placeDesc').classList.remove('expanded');
     streamPlaceImage(p);
     renderGallery(p);
+    renderModelBtn(p);
     $('placeGlyph').className = 'place-glyph' + (p.cat === 'landmark' ? ' landmark' : '');
     $('placeGlyph').innerHTML = icons[p.type] || '';
     $('placeFacts').innerHTML = p.facts.map(function (f) {
@@ -1094,6 +1110,10 @@
     toast(state.routes ? '🛣 Rover routes on' : '🛣 Rover routes off');
   });
   initLightbox();
+  $('modelClose').addEventListener('click', function () {
+    $('modelOverlay').hidden = true;
+    $('modelViewer').removeAttribute('src');
+  });
   $('toggleHighres').addEventListener('click', function () { setHighres(!state.highres, true); });
   $('placeDesc').addEventListener('click', function () { $('placeDesc').classList.toggle('expanded'); });
     $('aboutBtn').addEventListener('click', openAbout);
