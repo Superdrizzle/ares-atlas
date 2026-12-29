@@ -32,7 +32,7 @@
   var DETAIL_BOUNDS = [[18.3966064453125, 77.4041748046875], [18.489990234375, 77.49755859375]];
   var HOME = { lat: 18.4447, lng: 77.4508, zoom: 11.55, zoomPortrait: 10.8 };
 
-  var map, routeLayer, baseLayer, jezContext, jezBase, jezDetail, markerLayer, markers = {}, selectedId = null;
+  var map, routeLayer, photoLayer, baseLayer, jezContext, jezBase, jezDetail, markerLayer, markers = {}, selectedId = null;
   var searchFilter = 'all', resultList = [], activeIndex = 0, toastTimer = null, hintDismissed = false;
   var STYLE_NAMES = { natural: 'Natural', vivid: 'Vivid', mono: 'Mono scan' };
 
@@ -140,12 +140,13 @@
       sw.classList.toggle('on', state.highres);
       sw.setAttribute('aria-checked', state.highres ? 'true' : 'false');
     }
+    if (photoLayer && map) { if (state.highres) photoLayer.addTo(map); else map.removeLayer(photoLayer); }
     if (selectedId) { streamPlaceImage(byId[selectedId]); renderGallery(byId[selectedId]); }
     if (announce) toast(state.highres ? '🛰 High-res streaming on' : '🛰 High-res streaming off');
   }
 
   // ---------- In-app updates ----------
-  var APP_VERSION = '1.3.0';
+  var APP_VERSION = '1.4.0';
   var pendingUpdateUrl = null;
   function cmpVer(a, b) {
     var pa = a.split('.').map(Number), pb = b.split('.').map(Number);
@@ -399,6 +400,21 @@
       });
     }
     if (state.routes !== false) routeLayer.addTo(map);
+
+    // Small photo-link markers at image locations (streamed from repo)
+    photoLayer = L.layerGroup();
+    (window.PHOTO_POINTS || []).forEach(function (ph) {
+      var icon = L.divIcon({ className: '', html: '<div class="photo-marker" title="' + esc(ph.title) + '">📷</div>',
+        iconSize: [22, 22], iconAnchor: [11, 11] });
+      L.marker([ph.lat, ph.lng], { icon: icon })
+        .bindTooltip(ph.title, { direction: 'top', offset: [0, -12] })
+        .on('click', function () {
+          openLightbox(HIGHRES_BASE + 'more/' + ph.file,
+            ph.title + ' · NASA ' + ph.nasa_id + ' · ' + String(ph.dims).replace(',', '×'));
+        })
+        .addTo(photoLayer);
+    });
+    if (state.highres) photoLayer.addTo(map);
 
     // Mars-calibrated scale bar (Leaflet assumes Earth's radius by default).
     var MarsScale = L.Control.Scale.extend({

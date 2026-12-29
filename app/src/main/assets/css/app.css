@@ -683,3 +683,9 @@ svg { display: block; }
 .lightbox-stage { flex: 1; overflow: hidden; touch-action: none; position: relative; }
 .lightbox-stage img { position: absolute; left: 50%; top: 50%; max-width: 100%; max-height: 100%; transform-origin: center; user-select: none; -webkit-user-drag: none; }
 .lightbox-hint { text-align: center; color: #9a8468; font-size: 11px; padding: 10px; }
+
+/* Photo point markers */
+.photo-marker { background: rgba(10,6,4,.38); border: 1.5px solid rgba(53,211,232,.55); opacity: .62; color: #bff1fb;
+  border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center;
+  font-size: 11px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.55); }
+.photo-marker:hover, .photo-marker:active { background: rgba(53,211,232,.85); color: #04222a; opacity: 1; }
