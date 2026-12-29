@@ -8,6 +8,14 @@
 
 ⬇️ **[Download AresAtlas-1.1.0.apk](https://github.com/Superdrizzle/ares-atlas/releases)** · 📸 [Instagram](https://www.instagram.com/atlas.orbital.scanning/) · 𝕏 [@Atlasorbitalsc](https://x.com/Atlasorbitalsc) · [Facebook](https://www.facebook.com/profile.php?id=61598237638947)
 
+## 🎬 Demo — hear Mars
+
+
+
+https://github.com/user-attachments/assets/dbf6e5c6-5e52-4991-abf3-3f5abccb4fe1
+
+
+
 An offline-first Mars atlas for Android phones, tablets and Android TV. Built by [Ares Atlas](https://example.invalid) with real NASA orbital imagery and **real NASA Mars surface audio**.
 
 ## Deliverable
