@@ -18,6 +18,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
 
 /**
  * Ares Atlas: a single-activity WebView shell around the bundled offline Mars map.
@@ -28,6 +31,9 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = "file:///android_asset/index.html";
 
     private WebView web;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private String pendingSpeech = null;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -91,6 +97,7 @@ public class MainActivity extends Activity {
         });
 
         setContentView(web);
+        initTts();
         web.loadUrl(HOME_URL);
     }
 
@@ -126,6 +133,7 @@ public class MainActivity extends Activity {
         // Never keep a Mars recording playing once the user leaves the app.
         if (web != null) {
             web.evaluateJavascript("window.aresPauseAudio && window.aresPauseAudio();", null);
+            if (tts != null) tts.stop();
             web.onPause();
         }
         super.onPause();
@@ -139,12 +147,45 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
         if (web != null) {
             web.removeJavascriptInterface("Android");
             web.destroy();
             web = null;
         }
         super.onDestroy();
+    }
+
+    private void initTts() {
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                tts.setLanguage(Locale.US);
+                tts.setSpeechRate(0.98f);
+                tts.setPitch(0.95f);
+                ttsReady = true;
+                if (pendingSpeech != null) {
+                    speakNow(pendingSpeech);
+                    pendingSpeech = null;
+                }
+            }
+        });
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { }
+            @Override public void onDone(String id) { voiceDone(); }
+            @Override public void onError(String id) { voiceDone(); }
+        });
+    }
+
+    private void speakNow(String text) {
+        if (tts == null) return;
+        if (!ttsReady) { pendingSpeech = text; return; }
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ares-desc");
+    }
+
+    private void voiceDone() {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.aresVoiceDone && window.aresVoiceDone();", null);
+        });
     }
 
     /** Small, deliberately narrow bridge exposed to the local map page. */
@@ -164,6 +205,16 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "No share apps available", Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void speak(final String text) {
+            runOnUiThread(() -> speakNow(text));
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() {
+            runOnUiThread(() -> { pendingSpeech = null; if (tts != null) tts.stop(); });
         }
 
         @JavascriptInterface

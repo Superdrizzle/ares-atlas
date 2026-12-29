@@ -36,12 +36,13 @@
   var searchFilter = 'all', resultList = [], activeIndex = 0, toastTimer = null, hintDismissed = false;
   var STYLE_NAMES = { natural: 'Natural', vivid: 'Vivid', mono: 'Mono scan' };
 
-  var state = { style: 'natural', hires: true, pins: true };
+  var state = { style: 'natural', hires: true, pins: true, voice: true };
   try {
     var saved = JSON.parse(localStorage.getItem('ares-atlas-prefs') || '{}');
     if (saved && STYLE_NAMES[saved.style]) state.style = saved.style;
     if (typeof saved.hires === 'boolean') state.hires = saved.hires;
     if (typeof saved.pins === 'boolean') state.pins = saved.pins;
+    if (typeof saved.voice === 'boolean') state.voice = saved.voice;
   } catch (e) { /* storage unavailable — use defaults */ }
 
   function savePrefs() {
@@ -66,6 +67,45 @@
     if (hintDismissed) return;
     hintDismissed = true;
     $('hint').classList.add('hide');
+  }
+
+  // ---------- AI voice descriptions ----------
+  var voiceDuckedAudio = false;
+  function speakDescription(p) {
+    if (!state.voice || !p) return;
+    var text = p.name + '. ' + p.desc;
+    // Duck the background Mars audio while the voice reads.
+    if (audioIsPlaying()) { voiceDuckedAudio = true; pauseAudio(); }
+    if (window.Android && typeof window.Android.speak === 'function') {
+      window.Android.speak(text);
+    } else if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.98; u.pitch = 0.95;
+      u.onend = u.onerror = function () { window.aresVoiceDone(); };
+      window.speechSynthesis.speak(u);
+    } else {
+      window.aresVoiceDone();
+    }
+  }
+  function stopVoice() {
+    if (window.Android && typeof window.Android.stopSpeaking === 'function') window.Android.stopSpeaking();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    window.aresVoiceDone();
+  }
+  window.aresVoiceDone = function () {
+    if (voiceDuckedAudio) { voiceDuckedAudio = false; playAudio(); }
+  };
+  function setVoice(on, announce) {
+    state.voice = !!on;
+    savePrefs();
+    var sw = $('toggleVoice');
+    if (sw) {
+      sw.classList.toggle('on', state.voice);
+      sw.setAttribute('aria-checked', state.voice ? 'true' : 'false');
+    }
+    if (!state.voice) stopVoice();
+    if (announce) toast(state.voice ? '🔊 Voice descriptions on' : '🔇 Voice descriptions off');
   }
 
   // ---------- Map setup ----------
@@ -274,6 +314,7 @@
     document.body.classList.add('card-open');
     dismissHint();
     updateActiveMarker();
+    speakDescription(p);
 
     if (opts.fly) {
       var zoom = p.zoom;
@@ -288,6 +329,7 @@
     card.classList.remove('open');
     card.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('card-open');
+    stopVoice();
     selectedId = null;
     updateActiveMarker();
   }
@@ -852,6 +894,7 @@
     });
     $('toggleHires').addEventListener('click', function () { setHires(!state.hires, true); });
     $('toggleMarkers').addEventListener('click', function () { setPins(!state.pins, true); });
+    $('toggleVoice').addEventListener('click', function () { setVoice(!state.voice, true); });
     $('aboutBtn').addEventListener('click', openAbout);
     $('aboutClose').addEventListener('click', closeAbout);
     $('aboutOverlay').addEventListener('click', function (e) { if (e.target === this) closeAbout(); });
@@ -916,6 +959,8 @@
     $('toggleHires').setAttribute('aria-checked', state.hires ? 'true' : 'false');
     $('toggleMarkers').classList.toggle('on', state.pins);
     $('toggleMarkers').setAttribute('aria-checked', state.pins ? 'true' : 'false');
+    $('toggleVoice').classList.toggle('on', state.voice);
+    $('toggleVoice').setAttribute('aria-checked', state.voice ? 'true' : 'false');
 
     initMap();
     buildSoundUi();
