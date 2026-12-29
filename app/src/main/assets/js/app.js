@@ -73,7 +73,7 @@
   var voiceDuckedAudio = false, voiceEl = null;
   function speakDescription(p) {
     if (!state.voice || !p) return;
-    var text = p.name + '. ' + p.desc;
+    var text = p.desc;
     // Duck the background Mars audio while the voice reads.
     if (audioIsPlaying()) { voiceDuckedAudio = true; pauseAudio(); }
     // Realistic pre-generated narration (Voicebox-style neural voice),
@@ -304,6 +304,7 @@
     $('placeCat').textContent = p.cat === 'mission' ? 'Mission' : 'Landmark';
     $('placeTag').textContent = p.tag;
     $('placeDesc').textContent = p.desc;
+    $('placeDesc').classList.remove('expanded');
     $('placeGlyph').className = 'place-glyph' + (p.cat === 'landmark' ? ' landmark' : '');
     $('placeGlyph').innerHTML = icons[p.type] || '';
     $('placeFacts').innerHTML = p.facts.map(function (f) {
@@ -908,6 +909,7 @@
     $('toggleHires').addEventListener('click', function () { setHires(!state.hires, true); });
     $('toggleMarkers').addEventListener('click', function () { setPins(!state.pins, true); });
     $('toggleVoice').addEventListener('click', function () { setVoice(!state.voice, true); });
+  $('placeDesc').addEventListener('click', function () { $('placeDesc').classList.toggle('expanded'); });
     $('aboutBtn').addEventListener('click', openAbout);
     $('aboutClose').addEventListener('click', closeAbout);
     $('aboutOverlay').addEventListener('click', function (e) { if (e.target === this) closeAbout(); });
