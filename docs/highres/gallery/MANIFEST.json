@@ -1,0 +1,94 @@
+{
+ "perseverance": [
+  {
+   "file": "perseverance-1.jpg",
+   "title": "Jezero Crater's Delta Is Getting Closer",
+   "nasa_id": "PIA25212",
+   "dims": "3000,462"
+  },
+  {
+   "file": "perseverance-2.jpg",
+   "title": "Spanning the Delta of Mars' Jezero Crater",
+   "nasa_id": "PIA25022",
+   "dims": "934,518"
+  },
+  {
+   "file": "perseverance-3.jpg",
+   "title": "Perseverance's Selfie With 'Cheyava Falls'",
+   "nasa_id": "PIA26344",
+   "dims": "3000,2130"
+  },
+  {
+   "file": "perseverance-4.jpg",
+   "title": "WATSON Documents Final Tube Dropped at Three Forks Sample Depot",
+   "nasa_id": "PIA25340",
+   "dims": "1200,1648"
+  }
+ ],
+ "curiosity": [
+  {
+   "file": "curiosity-1.jpg",
+   "title": "Landing Site Panorama, with the Heights of Mount Sharp",
+   "nasa_id": "PIA16101",
+   "dims": "3000,736"
+  },
+  {
+   "file": "curiosity-2.jpg",
+   "title": "Curiosity's Selfie at \"Rock Hall\"",
+   "nasa_id": "PIA22960",
+   "dims": "3000,2790"
+  },
+  {
+   "file": "curiosity-3.jpg",
+   "title": "Gale Crater Vista, in Glorious Color",
+   "nasa_id": "PIA16029",
+   "dims": "3000,620"
+  }
+ ],
+ "opportunity": [
+  {
+   "file": "opportunity-1.jpg",
+   "title": "Opportunity's Surroundings on Sol 3105, Stereo View",
+   "nasa_id": "PIA16559",
+   "dims": "3000,776"
+  },
+  {
+   "file": "opportunity-3.jpg",
+   "title": "Hematite-Rich Deposits in Capri Chasma",
+   "nasa_id": "PIA21274",
+   "dims": "2880,1800"
+  },
+  {
+   "file": "opportunity-4.jpg",
+   "title": "Opportunity's Tracks in Perseverance Valley",
+   "nasa_id": "PIA23246",
+   "dims": "2000,1200"
+  }
+ ],
+ "spirit": [
+  {
+   "file": "spirit-1.jpg",
+   "title": "Stereo Version of Spirit Seminole Panorama",
+   "nasa_id": "PIA08751",
+   "dims": "3000,480"
+  },
+  {
+   "file": "spirit-2.jpg",
+   "title": "Spirit Surroundings on West Spur, Sol 305 3-D",
+   "nasa_id": "PIA07262",
+   "dims": "3000,576"
+  },
+  {
+   "file": "spirit-3.jpg",
+   "title": "Calypso Panorama of Spirit View from Troy",
+   "nasa_id": "PIA12203",
+   "dims": "3000,660"
+  },
+  {
+   "file": "spirit-4.jpg",
+   "title": "Intricately Rippled Sand Deposits",
+   "nasa_id": "PIA03274",
+   "dims": "3000,1050"
+  }
+ ]
+}

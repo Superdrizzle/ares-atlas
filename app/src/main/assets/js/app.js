@@ -32,11 +32,11 @@
   var DETAIL_BOUNDS = [[18.3966064453125, 77.4041748046875], [18.489990234375, 77.49755859375]];
   var HOME = { lat: 18.4447, lng: 77.4508, zoom: 11.55, zoomPortrait: 10.8 };
 
-  var map, baseLayer, jezContext, jezBase, jezDetail, markerLayer, markers = {}, selectedId = null;
+  var map, routeLayer, baseLayer, jezContext, jezBase, jezDetail, markerLayer, markers = {}, selectedId = null;
   var searchFilter = 'all', resultList = [], activeIndex = 0, toastTimer = null, hintDismissed = false;
   var STYLE_NAMES = { natural: 'Natural', vivid: 'Vivid', mono: 'Mono scan' };
 
-  var state = { style: 'natural', hires: true, pins: true, voice: true, highres: false };
+  var state = { style: 'natural', hires: true, pins: true, voice: true, highres: false, routes: true };
   try {
     var saved = JSON.parse(localStorage.getItem('ares-atlas-prefs') || '{}');
     if (saved && STYLE_NAMES[saved.style]) state.style = saved.style;
@@ -140,12 +140,12 @@
       sw.classList.toggle('on', state.highres);
       sw.setAttribute('aria-checked', state.highres ? 'true' : 'false');
     }
-    if (selectedId) streamPlaceImage(byId[selectedId]);
+    if (selectedId) { streamPlaceImage(byId[selectedId]); renderGallery(byId[selectedId]); }
     if (announce) toast(state.highres ? '🛰 High-res streaming on' : '🛰 High-res streaming off');
   }
 
   // ---------- In-app updates ----------
-  var APP_VERSION = '1.2.0';
+  var APP_VERSION = '1.3.0';
   var pendingUpdateUrl = null;
   function cmpVer(a, b) {
     var pa = a.split('.').map(Number), pb = b.split('.').map(Number);
@@ -169,6 +169,85 @@
         }
       })
       .catch(function () { if (manual) toast('Could not check for updates (offline?)'); });
+  }
+
+  function renderGallery(p) {
+    var box = $('placeGallery');
+    if (!box) return;
+    var items = (window.ROVER_GALLERY || {})[p.id];
+    if (!items || !items.length) { box.hidden = true; box.innerHTML = ''; return; }
+    if (!state.highres) {
+      box.hidden = false;
+      box.innerHTML = '<figure style="width:auto"><figcaption style="font-size:11px">📷 ' + items.length +
+        ' high-res rover photos — turn on 🛰 High-res images in Layers to stream them</figcaption></figure>';
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = items.map(function (it, i) {
+      return '<figure data-i="' + i + '"><img loading="lazy" src="' + HIGHRES_BASE + 'gallery/' + it.file +
+        '" alt="' + esc(it.title) + '"><figcaption>' + esc(it.title) + ' · ' + it.dims.replace(',', '×') + '</figcaption></figure>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('figure'), function (fig) {
+      fig.addEventListener('click', function () {
+        var it = items[Number(fig.getAttribute('data-i'))];
+        openLightbox(HIGHRES_BASE + 'gallery/' + it.file, it.title + ' · NASA ' + it.nasa_id + ' · ' + it.dims.replace(',', '×'));
+      });
+    });
+  }
+
+  // Lightbox with pinch / double-tap zoom + pan
+  var lb = { scale: 1, x: 0, y: 0, pointers: {}, lastDist: 0, lastTap: 0 };
+  function lbApply() {
+    $('lightboxImg').style.transform =
+      'translate(-50%,-50%) translate(' + lb.x + 'px,' + lb.y + 'px) scale(' + lb.scale + ')';
+  }
+  function openLightbox(src, title) {
+    lb.scale = 1; lb.x = 0; lb.y = 0;
+    $('lightboxTitle').textContent = title;
+    var img = $('lightboxImg');
+    img.src = src; img.alt = title;
+    $('lightbox').hidden = false;
+    lbApply();
+  }
+  function closeLightbox() { $('lightbox').hidden = true; $('lightboxImg').removeAttribute('src'); }
+  function initLightbox() {
+    var stage = $('lightboxStage');
+    $('lightboxClose').addEventListener('click', closeLightbox);
+    stage.addEventListener('pointerdown', function (e) {
+      stage.setPointerCapture(e.pointerId);
+      lb.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var now = Date.now();
+      if (Object.keys(lb.pointers).length === 1 && now - lb.lastTap < 300) {
+        lb.scale = lb.scale > 1.2 ? 1 : 2.8;
+        if (lb.scale === 1) { lb.x = 0; lb.y = 0; }
+        lbApply();
+      }
+      lb.lastTap = now;
+    });
+    stage.addEventListener('pointermove', function (e) {
+      var prev = lb.pointers[e.pointerId];
+      if (!prev) return;
+      var ids = Object.keys(lb.pointers);
+      if (ids.length === 2) {
+        lb.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var a = lb.pointers[ids[0]], b = lb.pointers[ids[1]];
+        var dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (lb.lastDist) lb.scale = Math.min(8, Math.max(1, lb.scale * dist / lb.lastDist));
+        lb.lastDist = dist;
+      } else {
+        lb.x += e.clientX - prev.x; lb.y += e.clientY - prev.y;
+        lb.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      }
+      lbApply();
+    });
+    function up(e) { delete lb.pointers[e.pointerId]; lb.lastDist = 0; }
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      lb.scale = Math.min(8, Math.max(1, lb.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
+      lbApply();
+    }, { passive: false });
   }
 
   // ---------- Map setup ----------
@@ -219,7 +298,7 @@
       center: [HOME.lat, HOME.lng],
       zoom: portrait ? HOME.zoomPortrait : HOME.zoom,
       minZoom: 1,
-      maxZoom: 17,
+      maxZoom: 19,
       zoomSnap: 0.25,
       zoomDelta: 0.75,
       wheelPxPerZoomLevel: 100,
@@ -238,7 +317,7 @@
     baseLayer = L.tileLayer('tiles/global/{z}/{x}/{y}.webp', {
       tileSize: 512,
       minZoom: 1,
-      maxZoom: 17,
+      maxZoom: 19,
       minNativeZoom: 1,
       maxNativeZoom: 5,
       bounds: [[-90, -180], [90, 180]],
@@ -254,7 +333,7 @@
     jezContext = L.tileLayer('tiles/jezero_context/{z}/{x}/{y}.webp', {
       tileSize: 256,
       minZoom: 1,
-      maxZoom: 17,
+      maxZoom: 19,
       minNativeZoom: 8,
       maxNativeZoom: 11,
       bounds: CONTEXT_BOUNDS,
@@ -268,7 +347,7 @@
     jezBase = L.tileLayer('tiles/jezero/{z}/{x}/{y}.webp', {
       tileSize: 256,
       minZoom: 1,
-      maxZoom: 17,
+      maxZoom: 19,
       minNativeZoom: 11,
       maxNativeZoom: 14,
       bounds: JEZ_BOUNDS,
@@ -282,7 +361,7 @@
     jezDetail = L.tileLayer('tiles/jezero/{z}/{x}/{y}.webp', {
       tileSize: 256,
       minZoom: 14.5,
-      maxZoom: 17,
+      maxZoom: 19,
       minNativeZoom: 15,
       maxNativeZoom: 15,
       bounds: DETAIL_BOUNDS,
@@ -305,6 +384,21 @@
       markerLayer.addLayer(m);
     });
     if (state.pins) markerLayer.addTo(map);
+
+    // Rover traverse routes (approximate waypoints, NASA traverse maps)
+    routeLayer = L.layerGroup();
+    if (window.ROVER_ROUTES) {
+      Object.keys(window.ROVER_ROUTES).forEach(function (id) {
+        var r = window.ROVER_ROUTES[id];
+        L.polyline(r.points, { color: r.color, weight: 3, opacity: 0.9, dashArray: '1 6', lineCap: 'round' })
+          .bindTooltip(r.label, { sticky: true }).addTo(routeLayer);
+        L.circleMarker(r.points[0], { radius: 4, color: '#fff', weight: 1.5, fillColor: r.color, fillOpacity: 1 })
+          .bindTooltip('Landing site').addTo(routeLayer);
+        L.circleMarker(r.points[r.points.length - 1], { radius: 5, color: '#fff', weight: 2, fillColor: r.color, fillOpacity: 1 })
+          .bindTooltip('Latest / final position').addTo(routeLayer);
+      });
+    }
+    if (state.routes !== false) routeLayer.addTo(map);
 
     // Mars-calibrated scale bar (Leaflet assumes Earth's radius by default).
     var MarsScale = L.Control.Scale.extend({
@@ -356,6 +450,7 @@
     $('placeDesc').textContent = p.desc;
     $('placeDesc').classList.remove('expanded');
     streamPlaceImage(p);
+    renderGallery(p);
     $('placeGlyph').className = 'place-glyph' + (p.cat === 'landmark' ? ' landmark' : '');
     $('placeGlyph').innerHTML = icons[p.type] || '';
     $('placeFacts').innerHTML = p.facts.map(function (f) {
@@ -972,6 +1067,15 @@
       checkForUpdate(true);
     }
   });
+  $('toggleRoutes').addEventListener('click', function () {
+    state.routes = state.routes === false;
+    savePrefs();
+    $('toggleRoutes').classList.toggle('on', state.routes);
+    $('toggleRoutes').setAttribute('aria-checked', state.routes ? 'true' : 'false');
+    if (routeLayer) { if (state.routes) routeLayer.addTo(map); else map.removeLayer(routeLayer); }
+    toast(state.routes ? '🛣 Rover routes on' : '🛣 Rover routes off');
+  });
+  initLightbox();
   $('toggleHighres').addEventListener('click', function () { setHighres(!state.highres, true); });
   $('placeDesc').addEventListener('click', function () { $('placeDesc').classList.toggle('expanded'); });
     $('aboutBtn').addEventListener('click', openAbout);

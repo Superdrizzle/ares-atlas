@@ -98,6 +98,7 @@
         <div class="place-eyebrow"><span id="placeCat">MISSION</span><span class="eyebrow-sep"></span><span id="placeSub">Jezero Crater · Mars 2020</span></div>
         <h2 id="placeName">Perseverance</h2>
         <p id="placeDesc" class="place-desc"></p>
+        <div id="placeGallery" class="place-gallery" hidden></div>
         <div id="placeFacts" class="facts"></div>
         <button id="cardAudio" class="card-audio" hidden aria-label="Listen to recordings from this place">
           <span class="card-audio-icon" aria-hidden="true">
@@ -174,12 +175,16 @@
       </div>
 
       <div class="toggle-row">
+        <div class="toggle-copy"><b>🛣 Rover routes</b><small>Traverse tracks for the 4 rovers</small></div>
+        <button class="switch on" id="toggleRoutes" role="switch" aria-checked="true" aria-label="Rover routes"><span></span></button>
+      </div>
+      <div class="toggle-row">
         <div class="toggle-copy"><b>🛰 High-res images</b><small>Stream NASA photos per place · needs internet</small></div>
         <button class="switch" id="toggleHighres" role="switch" aria-checked="false" aria-label="High-res images streaming"><span></span></button>
       </div>
 
       <div class="toggle-row">
-        <div class="toggle-copy"><b>⬆️ App updates</b><small id="updateStatus">Ares Atlas v1.2.0 · tap to check</small></div>
+        <div class="toggle-copy"><b>⬆️ App updates</b><small id="updateStatus">Ares Atlas v1.3.0 · tap to check</small></div>
         <button class="btn primary" id="updateBtn" style="flex:0 0 auto;height:36px;padding:0 14px">Check</button>
       </div>
 
@@ -275,8 +280,14 @@
     </div>
   </div>
 
+  <div id="lightbox" class="lightbox" hidden>
+    <div class="lightbox-bar"><span id="lightboxTitle"></span><button id="lightboxClose" aria-label="Close image">✕</button></div>
+    <div id="lightboxStage" class="lightbox-stage"><img id="lightboxImg" alt=""></div>
+    <div class="lightbox-hint">Pinch or double-tap to zoom · drag to pan</div>
+  </div>
   <script src="vendor/leaflet.js"></script>
   <script src="js/places.js"></script>
+  <script src="js/routes.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </body>
