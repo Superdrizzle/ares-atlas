@@ -144,6 +144,33 @@
     if (announce) toast(state.highres ? '🛰 High-res streaming on' : '🛰 High-res streaming off');
   }
 
+  // ---------- In-app updates ----------
+  var APP_VERSION = '1.2.0';
+  var pendingUpdateUrl = null;
+  function cmpVer(a, b) {
+    var pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+    for (var i = 0; i < 3; i++) { if ((pa[i]||0) !== (pb[i]||0)) return (pa[i]||0) - (pb[i]||0); }
+    return 0;
+  }
+  function checkForUpdate(manual) {
+    fetch('https://api.github.com/repos/Superdrizzle/ares-atlas/releases/latest')
+      .then(function (r) { return r.json(); })
+      .then(function (rel) {
+        var latest = (rel.tag_name || '').replace(/^v/, '');
+        var asset = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
+        if (latest && asset && cmpVer(latest, APP_VERSION) > 0) {
+          pendingUpdateUrl = asset.browser_download_url;
+          $('updateStatus').textContent = 'v' + latest + ' available · tap Update';
+          $('updateBtn').textContent = 'Update';
+          toast('⬆️ Ares Atlas v' + latest + ' available — Layers → Update');
+        } else if (manual) {
+          $('updateStatus').textContent = 'Ares Atlas v' + APP_VERSION + ' · up to date';
+          toast('✅ Ares Atlas is up to date (v' + APP_VERSION + ')');
+        }
+      })
+      .catch(function () { if (manual) toast('Could not check for updates (offline?)'); });
+  }
+
   // ---------- Map setup ----------
   function makeMarker(p) {
     var side = p.labelSide || 'right';
@@ -933,6 +960,18 @@
     $('toggleHires').addEventListener('click', function () { setHires(!state.hires, true); });
     $('toggleMarkers').addEventListener('click', function () { setPins(!state.pins, true); });
     $('toggleVoice').addEventListener('click', function () { setVoice(!state.voice, true); });
+  $('updateBtn').addEventListener('click', function () {
+    if (pendingUpdateUrl) {
+      if (window.Android && window.Android.downloadUpdate) {
+        window.Android.downloadUpdate(pendingUpdateUrl);
+        $('updateStatus').textContent = 'Downloading… installer opens when ready';
+      } else {
+        window.open(pendingUpdateUrl, '_blank');
+      }
+    } else {
+      checkForUpdate(true);
+    }
+  });
   $('toggleHighres').addEventListener('click', function () { setHighres(!state.highres, true); });
   $('placeDesc').addEventListener('click', function () { $('placeDesc').classList.toggle('expanded'); });
     $('aboutBtn').addEventListener('click', openAbout);
@@ -1000,6 +1039,7 @@
     $('toggleMarkers').classList.toggle('on', state.pins);
     $('toggleMarkers').setAttribute('aria-checked', state.pins ? 'true' : 'false');
     $('toggleVoice').classList.toggle('on', state.voice);
+    setTimeout(function () { checkForUpdate(false); }, 2500);
     if ($('toggleHighres')) { $('toggleHighres').classList.toggle('on', !!state.highres); $('toggleHighres').setAttribute('aria-checked', state.highres ? 'true' : 'false'); }
     $('toggleVoice').setAttribute('aria-checked', state.voice ? 'true' : 'false');
 

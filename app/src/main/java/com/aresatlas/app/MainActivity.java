@@ -2,6 +2,12 @@ package com.aresatlas.app;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.DownloadManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -97,6 +103,8 @@ public class MainActivity extends Activity {
         });
 
         setContentView(web);
+        registerReceiver(downloadReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+                Context.RECEIVER_EXPORTED);
         initTts();
         web.loadUrl(HOME_URL);
     }
@@ -147,6 +155,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { unregisterReceiver(downloadReceiver); } catch (Exception ignored) { }
         if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
         if (web != null) {
             web.removeJavascriptInterface("Android");
@@ -188,6 +197,56 @@ public class MainActivity extends Activity {
         });
     }
 
+    private long updateDownloadId = -1;
+    private final BroadcastReceiver downloadReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+            if (id != updateDownloadId) return;
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            Uri apk = dm.getUriForDownloadedFile(id);
+            if (apk == null) {
+                Toast.makeText(MainActivity.this, "Update download failed", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(apk, "application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(install);
+                Toast.makeText(MainActivity.this, "Tap Install — Ares Atlas restarts after updating", Toast.LENGTH_LONG).show();
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "Could not open installer", Toast.LENGTH_SHORT).show();
+            }
+        }
+    };
+
+    private void startUpdateDownload(String url) {
+        try {
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+            req.setTitle("Ares Atlas update");
+            req.setDescription("Downloading the latest Ares Atlas");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "AresAtlas-update.apk");
+            req.setMimeType("application/vnd.android.package-archive");
+            updateDownloadId = dm.enqueue(req);
+            Toast.makeText(this, "Downloading update…", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Update download failed to start", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void forceRestart() {
+        Intent launch = new Intent(this, MainActivity.class);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        PendingIntent pi = PendingIntent.getActivity(this, 42, launch,
+                PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.set(AlarmManager.RTC, System.currentTimeMillis() + 350, pi);
+        finish();
+        android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
     /** Small, deliberately narrow bridge exposed to the local map page. */
     public class Bridge {
         @JavascriptInterface
@@ -219,7 +278,17 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getVersion() {
-            return "1.1.0";
+            return "1.2.0";
+        }
+
+        @JavascriptInterface
+        public void downloadUpdate(final String url) {
+            runOnUiThread(() -> startUpdateDownload(url));
+        }
+
+        @JavascriptInterface
+        public void restartApp() {
+            runOnUiThread(() -> forceRestart());
         }
     }
 }
