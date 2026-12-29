@@ -70,12 +70,24 @@
   }
 
   // ---------- AI voice descriptions ----------
-  var voiceDuckedAudio = false;
+  var voiceDuckedAudio = false, voiceEl = null;
   function speakDescription(p) {
     if (!state.voice || !p) return;
     var text = p.name + '. ' + p.desc;
     // Duck the background Mars audio while the voice reads.
     if (audioIsPlaying()) { voiceDuckedAudio = true; pauseAudio(); }
+    // Realistic pre-generated narration (Voicebox-style neural voice),
+    // bundled offline; falls back to device TTS if a clip is missing.
+    if (!voiceEl) {
+      voiceEl = new Audio();
+      voiceEl.addEventListener('ended', function () { window.aresVoiceDone(); });
+    }
+    voiceEl.onerror = function () { speakWithTts(text); };
+    voiceEl.src = 'voice/' + p.id + '.mp3';
+    var vp = voiceEl.play();
+    if (vp && typeof vp.catch === 'function') vp.catch(function () { speakWithTts(text); });
+  }
+  function speakWithTts(text) {
     if (window.Android && typeof window.Android.speak === 'function') {
       window.Android.speak(text);
     } else if (window.speechSynthesis) {
@@ -89,6 +101,7 @@
     }
   }
   function stopVoice() {
+    if (voiceEl) { voiceEl.pause(); try { voiceEl.currentTime = 0; } catch (e) { /* ignore */ } }
     if (window.Android && typeof window.Android.stopSpeaking === 'function') window.Android.stopSpeaking();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     window.aresVoiceDone();
