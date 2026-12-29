@@ -125,10 +125,10 @@
   function streamPlaceImage(p) {
     var img = $('placeImg');
     if (!img) return;
-    if (!state.highres || !p) { img.hidden = true; img.removeAttribute('src'); return; }
+    if (!state.highres || !p) { img.hidden = true; img.removeAttribute('src'); img.parentNode.classList.remove('has-img'); return; }
     img.hidden = true;
-    img.onload = function () { img.hidden = false; };
-    img.onerror = function () { img.hidden = true; toast('🛰 High-res image unavailable (offline?)'); };
+    img.onload = function () { img.hidden = false; img.parentNode.classList.add('has-img'); };
+    img.onerror = function () { img.hidden = true; img.parentNode.classList.remove('has-img'); toast('🛰 High-res image unavailable (offline?)'); };
     img.alt = p.name + ' — NASA high-resolution image';
     img.src = HIGHRES_BASE + p.id + '.jpg';
   }
